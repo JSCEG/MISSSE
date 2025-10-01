@@ -444,8 +444,8 @@ function initApp() {
 
             // MapTiler API Keys
             const mapTilerKeys = {
-                personal: 'jAAFQsMBZ9a6VIm2dCwg',  // Tu API key
-                amigo: 'xRR3xCujdkUjxkDqlNTG'     // API key del amigo
+                personal: 'jAAFQsMBZ9a6VIm2dCwg',
+                amigo: 'xRR3xCujdkUjxkDqlNTG'
             };
 
             // Verificar disponibilidad de MapTiler SDK
@@ -500,18 +500,18 @@ function initApp() {
                 'Mi Mapa Personalizado'
             );
 
-            // Mapas originales del amigo con su API key
+            // Mapas originales
             const SenerLightOriginal = createMapTilerLayer(
-                '0198a9af-dc7c-79d3-8316-a80767ad1d0f', // Style ID original del amigo
-                'amigo', // Usar API key del amigo
+                '0198a9af-dc7c-79d3-8316-a80767ad1d0f',
+                'amigo',
                 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
                 '&copy; <a href="https://www.maptiler.com/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
                 'SENER Light Original'
             );
 
             const SenerDarkOriginal = createMapTilerLayer(
-                '0198a9f0-f135-7991-aaec-bea71681556e', // Style ID original del amigo
-                'amigo', // Usar API key del amigo
+                '0198a9f0-f135-7991-aaec-bea71681556e',
+                'amigo',
                 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
                 '&copy; <a href="https://www.maptiler.com/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
                 'SENER Dark Original'
