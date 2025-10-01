@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geovisualizador de Áreas de Interés - Selector de Versión</title>
+
+    <!-- Bootstrap CSS para el diseño responsive -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons para los iconos de la interfaz -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <!-- Fuente Noto Sans siguiendo las guías institucionales -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Paleta de colores institucional del gobierno mexicano */
+            --vino-7420: #9C2348;
+            /* Vino claro */
+            --vino-7421: #621333;
+            /* Vino oscuro */
+            --dorado-1255: #A6802D;
+            /* Dorado institucional */
+            --beige-7402: #E7D295;
+            /* Beige claro */
+            --verde-626: #1E5B4F;
+            /* Verde institucional */
+            --verde-627: #002F2A;
+            /* Verde oscuro */
+            --gris-cool7: #98989A;
+            /* Gris neutro */
+            --negro-neutral: #171B1E;
+            /* Negro para texto */
+
+            /* Variables semánticas para usar en el CSS */
+            --color-primary: var(--vino-7421);
+            --color-secondary: var(--verde-626);
+            --color-accent: var(--dorado-1255);
+            --color-bg: var(--beige-7402);
+            --color-text-on-dark: #FFFFFF;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--verde-627) 100%);
+            min-height: 100vh;
+            font-family: 'Noto Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--color-text-on-dark);
+        }
+
+        /* Tarjetas para cada versión del geovisualizador */
+        .version-card {
+            transition: all 0.3s ease;
+            /* Transición suave para efectos hover */
+            border: none;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            height: 100%;
+            /* Altura completa para que sean iguales */
+        }
+
+        .version-card:hover {
+            transform: translateY(-5px);
+            /* Efecto de elevación al pasar el mouse */
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .version-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            z-index: 10;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        .feature-list i {
+            color: var(--color-secondary);
+            margin-right: 0.5rem;
+        }
+
+        .hero-section {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-version {
+            background: linear-gradient(45deg, var(--color-accent), var(--color-secondary));
+            border: none;
+            padding: 12px 30px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+        }
+
+        .btn-version:hover {
+            background: linear-gradient(45deg, #8F6F23, #184D43);
+            /* tonos más oscuros del acento y secundario */
+            transform: translateY(-2px);
+        }
+
+        /* Utilidades de color institucional */
+        .bg-primario {
+            background-color: var(--color-primary) !important;
+        }
+
+        .bg-secundario {
+            background-color: var(--color-secondary) !important;
+        }
+
+        .bg-acento {
+            background-color: var(--color-accent) !important;
+        }
+
+        .bg-beige {
+            background-color: var(--color-bg) !important;
+        }
+
+        .text-primario {
+            color: var(--color-primary) !important;
+        }
+
+        .text-secundario {
+            color: var(--color-secondary) !important;
+        }
+
+        .text-acento {
+            color: var(--color-accent) !important;
+        }
+
+        .text-oscuro {
+            color: var(--negro-neutral) !important;
+        }
+
+        /* Footer institucional (igual que index1/index2) */
+        .gov-footer {
+            background-color: #5c102e;
+            /* tono vino oscuro cercano al screenshot */
+            position: relative;
+        }
+
+        .gov-footer a.link-light {
+            text-decoration: none;
+        }
+
+        .gov-footer a.link-light:hover {
+            text-decoration: underline;
+        }
+
+        .gov-footer .footer-pattern {
+            height: 56px;
+            background-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) 40px),
+                repeating-linear-gradient(45deg, #7C1946 0, #7C1946 14px, #8c264f 14px, #8c264f 28px);
+            border-top: 6px solid #7C1946;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+
+                <!-- Sección principal con título y descripción -->
+                <div class="hero-section text-center text-white p-5 mb-5">
+                    <img src="img/mujer.png" alt="Logo" style="max-height: 120px; object-fit: contain;" class="mb-4">
+                    <h1 class="display-4 fw-bold mb-3">Geovisualizador de Áreas de Interés</h1>
+                    <p class="lead mb-4">Herramienta para análisis geoespacial que permite identificar qué elementos
+                        de diferentes capas se encuentran dentro de un área de interés definida por archivos KML.</p>
+                </div>
+
+                <!-- Selector de versiones del geovisualizador -->
+                <div class="row g-4">
+
+                    <!-- Versión 0: Capas indígenas, sin buffer, análisis automático -->
+                    <div class="col-lg-6">
+                        <div class="card version-card position-relative">
+                            <span class="badge bg-secondary version-badge">V0</span>
+                            <div class="card-header bg-secondary text-white text-center">
+                                <i class="bi bi-people-fill fs-1 mb-2"></i>
+                                <h3 class="card-title mb-0">Versión 0</h3>
+                                <small>Capas indígenas, sin buffer (análisis automático)</small>
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text text-oscuro mb-4">
+                                    Variante enfocada en capas indígenas. Tras validar un KML, ejecuta el análisis de
+                                    forma automática
+                                    sin configuración de buffer ni pasos adicionales.
+                                </p>
+
+                                <h6 class="fw-bold mb-3">Funcionalidades:</h6>
+                                <ul class="feature-list">
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>Capas incluidas:</strong> Atlas
+                                        de Pueblos Indígenas, Regiones, Lenguas, Localidades Indígenas (datos), Ruta
+                                        Wixárika</li>
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>Sin buffer:</strong> El análisis
+                                        usa el polígono del KML tal cual</li>
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>Automático:</strong> El análisis
+                                        inicia inmediatamente tras validar el KML</li>
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>Reportes:</strong> Excel con
+                                        Resumen y Lenguas (conteo único)</li>
+                                </ul>
+
+                                <div class="mt-4 text-center">
+                                    <a href="index0.html" class="btn btn-version text-white"
+                                        style="background: linear-gradient(45deg, #6c757d, #495057);">
+                                        <i class="bi bi-arrow-right-circle me-2"></i>Usar Versión 0
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Versión 1: Enfocada en localidades -->
+                    <div class="col-lg-6">
+                        <div class="card version-card position-relative">
+                            <span class="badge bg-primario version-badge">V1</span>
+                            <div class="card-header bg-primario text-white text-center">
+                                <i class="bi bi-geo-alt-fill fs-1 mb-2"></i>
+                                <h3 class="card-title mb-0">Versión 1</h3>
+                                <small>Análisis específico de localidades</small>
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text text-oscuro mb-4">
+                                    Versión enfocada en el análisis específico de localidades dentro de áreas de
+                                    interés.
+                                </p>
+
+                                <h6 class="fw-bold mb-3">Funcionalidades:</h6>
+                                <ul class="feature-list">
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>Análisis focalizado:</strong>
+                                        Especializada en análisis detallado de localidades mexicanas por clave
+                                        geoestadística (CVEGEO)</li>
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>Carga simplificada:</strong>
+                                        Procesa un solo archivo KML con validación de superposiciones internas</li>
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>Buffer configurable:</strong>
+                                        Zona de influencia parametrizable en metros para el área núcleo</li>
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>Navegación inteligente:</strong>
+                                        Mapa interactivo con capas temáticas y función de foco en elementos específicos
+                                    </li>
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>Reportes:</strong>
+                                        Exportación a Excel con métricas del área analizada</li>
+                                </ul>
+
+                                <h6 class="fw-bold mb-2 mt-3">¿Cuándo usar la Versión 1?</h6>
+                                <p class="small text-muted mb-0">Ideal para análisis específicos de una sola área de
+                                    interés con énfasis en localidades mexicanas y sus características demográficas.</p>
+
+                                <div class="mt-4 text-center">
+                                    <a href="index1.html" class="btn btn-version text-white">
+                                        <i class="bi bi-arrow-right-circle me-2"></i>Usar Versión 1
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Versión 2: Análisis completo multicapa -->
+                    <div class="col-lg-6">
+                        <div class="card version-card position-relative">
+                            <span class="badge bg-secundario version-badge">V2</span>
+                            <div class="card-header bg-secundario text-white text-center">
+                                <i class="bi bi-layers-fill fs-1 mb-2"></i>
+                                <h3 class="card-title mb-0">Versión Multicapa</h3>
+                                <small>Análisis integral de múltiples capas</small>
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text text-oscuro mb-4">
+                                    Versión con análisis multicapa completo, para el análisis integral de áreas
+                                    de interés con 12 capas geoespaciales especializadas.
+                                </p>
+
+                                <h6 class="fw-bold mb-3">Funcionalidades:</h6>
+                                <ul class="feature-list">
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>14 capas especializadas:</strong>
+                                        Análisis integral con localidades, pueblos indígenas, municipios, RAN, zonas
+                                        arqueológicas, áreas protegidas, Ramsar, zonas históricas y más</li>
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>Validación de
+                                            integridad:</strong> Detección automática de superposiciones y geometrías
+                                        inválidas en el KML cargado</li>
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>Tipos de área flexibles:</strong>
+                                        Área exacta, núcleo con buffer configurable, e influencias directa/indirecta
+                                    </li>
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>Navegación avanzada:</strong>
+                                        Sistema de foco inteligente, activación automática de capas relevantes y
+                                        navegación contextual</li>
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>Reportes:</strong>
+                                        Excel detallado con todas las capas; PDF opcional</li>
+                                    <li><i class="bi bi-check-circle-fill"></i><strong>Métricas completas:</strong>
+                                        Área, perímetro, densidades poblacionales, intersecciones con áreas protegidas
+                                    </li>
+                                </ul>
+
+                                <h6 class="fw-bold mb-2 mt-3">¿Cuándo usar la Versión Multicapa?</h6>
+                                <p class="small text-muted mb-0">Perfecta para análisis detallados de una sola área con
+                                    múltiples capas temáticas, cuando necesitas información completa sobre todos los
+                                    elementos geoespaciales que intersectan con tu área de interés.</p>
+
+                                <div class="mt-4 text-center">
+                                    <a href="index2.html" class="btn btn-version text-white">
+                                        <i class="bi bi-arrow-right-circle me-2"></i>Usar Versión 2
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Versión 3: Multi-área avanzada -->
+                <div class="row g-4 mt-2">
+                    <div class="col-lg-12">
+                        <div class="card version-card position-relative">
+                            <span class="badge bg-warning text-dark version-badge">V3</span>
+                            <div class="card-header bg-warning text-dark text-center">
+                                <i class="bi bi-collection-fill fs-1 mb-2"></i>
+                                <h3 class="card-title mb-0">Versión Multi-Área</h3>
+                                <small>Análisis simultáneo de múltiples áreas de interés</small>
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text text-oscuro mb-4">
+                                    Versión avanzada que permite cargar y analizar hasta 10 áreas de interés
+                                    simultáneamente,
+                                    con análisis comparativo y reportes globales integrados.
+                                </p>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6 class="fw-bold mb-3">Sección 1: Carga de KMLs Múltiples</h6>
+                                        <p class="small text-muted mb-2">Sube hasta 10 archivos KML simultáneamente con
+                                            validación automática de formato y detección de superposiciones entre áreas.
+                                        </p>
+                                        <ul class="feature-list">
+                                            <li><i class="bi bi-check-circle-fill"></i><strong>Carga masiva:</strong>
+                                                Selección múltiple de archivos KML/KMZ</li>
+                                            <li><i class="bi bi-check-circle-fill"></i><strong>Validación
+                                                    automática:</strong> Verificación de integridad y formato de
+                                                archivos</li>
+                                            <li><i class="bi bi-check-circle-fill"></i><strong>Recarga de
+                                                    datos:</strong> Opción para actualizar capas geoespaciales desde
+                                                servidor</li>
+                                        </ul>
+
+                                        <h6 class="fw-bold mb-3 mt-4">Sección 2: Gestión de Áreas</h6>
+                                        <p class="small text-muted mb-2">Administra las áreas cargadas con control
+                                            visual de estado y operaciones masivas.</p>
+                                        <ul class="feature-list">
+                                            <li><i class="bi bi-check-circle-fill"></i><strong>Panel de áreas:</strong>
+                                                Lista visual con colores únicos por área</li>
+                                            <li><i class="bi bi-check-circle-fill"></i><strong>Análisis masivo:</strong>
+                                                Procesa todas las áreas no analizadas de una vez</li>
+                                            <li><i class="bi bi-check-circle-fill"></i><strong>Indicadores
+                                                    visuales:</strong> Estado de análisis y alertas de superposiciones
+                                            </li>
+                                            <li><i class="bi bi-check-circle-fill"></i><strong>Controles
+                                                    individuales:</strong> Centrar, analizar o eliminar áreas
+                                                específicas</li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6 class="fw-bold mb-3">Sección 3: Análisis Individual</h6>
+                                        <p class="small text-muted mb-2">Análisis detallado de áreas específicas con
+                                            resultados por capas y gráficos interactivos.</p>
+                                        <ul class="feature-list">
+                                            <li><i class="bi bi-check-circle-fill"></i><strong>Selección de
+                                                    área:</strong> Elige qué área analizar en detalle</li>
+                                            <li><i class="bi bi-check-circle-fill"></i><strong>Resultados por
+                                                    capas:</strong> Vista detallada de elementos encontrados por
+                                                temática</li>
+                                            <li><i class="bi bi-check-circle-fill"></i><strong>Gráficos
+                                                    interactivos:</strong> Barras clicables para navegación al mapa</li>
+                                            <li><i class="bi bi-check-circle-fill"></i><strong>Métricas
+                                                    resumidas:</strong> Área, población y elementos totales</li>
+                                        </ul>
+
+                                        <h6 class="fw-bold mb-3 mt-4">Sección 4: Reportes Globales</h6>
+                                        <p class="small text-muted mb-2">Visualización comparativa y exportación de
+                                            datos consolidados de todas las áreas.</p>
+                                        <ul class="feature-list">
+                                            <li><i class="bi bi-check-circle-fill"></i><strong>Gráficos
+                                                    globales:</strong> Distribución total y comparación entre áreas</li>
+                                            <li><i class="bi bi-check-circle-fill"></i><strong>Reporte Excel
+                                                    unificado:</strong> Todas las áreas en un solo archivo con hojas por
+                                                capa</li>
+                                            <li><i class="bi bi-check-circle-fill"></i><strong>Validación
+                                                    inter-áreas:</strong> Detección automática de superposiciones entre
+                                                KMLs diferentes</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <h6 class="fw-bold mb-2 mt-3">¿Cuándo usar la Versión Multi-Área?</h6>
+                                <p class="small text-muted mb-0">Esencial para proyectos que requieren comparar
+                                    múltiples áreas de interés, análisis regionales o evaluaciones de impacto
+                                    territorial con reportes consolidados.</p>
+
+                                <div class="mt-4 text-center">
+                                    <a href="index3.html" class="btn btn-version text-white"
+                                        style="background: linear-gradient(45deg, #ffc107, #fd7e14);">
+                                        <i class="bi bi-arrow-right-circle me-2"></i>Usar Versión 3
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Capas disponibles -->
+    <section class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="hero-section text-white p-4 mb-4">
+                    <h2 class="h4 mb-1">Capas disponibles</h2>
+                    <p class="mb-0 text-white-50">Resumen de las capas temáticas que se intersectan con tu área de
+                        interés. Indicamos en qué versiones están habilitadas.</p>
+                </div>
+
+                <div class="row g-3">
+                    <!-- Localidades -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 version-card">
+                            <div class="card-body text-oscuro">
+                                <h6 class="mb-1">Localidades</h6>
+                                <p class="small text-muted mb-2">Puntos de localidades (INEGI) con CVEGEO y población.
+                                    Base de métricas (densidades).</p>
+                                <div class="d-flex gap-2 small"><span class="badge bg-secundario">V1</span><span
+                                        class="badge bg-secundario">V2</span><span class="badge bg-secundario">V3</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Atlas Pueblos Indígenas -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 version-card">
+                            <div class="card-body text-oscuro">
+                                <h6 class="mb-1">Atlas Pueblos Indígenas</h6>
+                                <p class="small text-muted mb-2">Polígonos del Atlas de Pueblos Indígenas para contexto
+                                    cultural y territorial.</p>
+                                <div class="d-flex gap-2 small"><span class="badge bg-secundario">V2</span><span
+                                        class="badge bg-secundario">V3</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Municipios -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 version-card">
+                            <div class="card-body text-oscuro">
+                                <h6 class="mb-1">Municipios</h6>
+                                <p class="small text-muted mb-2">Límites municipales para referencia administrativa y
+                                    conteos por jurisdicción.</p>
+                                <div class="d-flex gap-2 small"><span class="badge bg-secundario">V2</span><span
+                                        class="badge bg-secundario">V3</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Regiones Indígenas -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 version-card">
+                            <div class="card-body text-oscuro">
+                                <h6 class="mb-1">Regiones Indígenas</h6>
+                                <p class="small text-muted mb-2">Polígonos de regiones indígenas reconocidas para
+                                    análisis temático.</p>
+                                <div class="d-flex gap-2 small"><span class="badge bg-secundario">V2</span><span
+                                        class="badge bg-secundario">V3</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RAN -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 version-card">
+                            <div class="card-body text-oscuro">
+                                <h6 class="mb-1">RAN</h6>
+                                <p class="small text-muted mb-2">Áreas del Registro Agrario Nacional (ejidos,
+                                    comunidades). Uso de suelo y tenencia.</p>
+                                <div class="d-flex gap-2 small"><span class="badge bg-secundario">V2</span><span
+                                        class="badge bg-secundario">V3</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lenguas Indígenas -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 version-card">
+                            <div class="card-body text-oscuro">
+                                <h6 class="mb-1">Lenguas Indígenas</h6>
+                                <p class="small text-muted mb-2">Distribución por lengua indígena (puntos/agrupaciones)
+                                    para contexto sociolingüístico.</p>
+                                <div class="d-flex gap-2 small"><span class="badge bg-secundario">V2</span><span
+                                        class="badge bg-secundario">V3</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Zonas Arqueológicas (Puntos) -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 version-card">
+                            <div class="card-body text-oscuro">
+                                <h6 class="mb-1">ZA Público (Puntos)</h6>
+                                <p class="small text-muted mb-2">Zonas arqueológicas abiertas al público como puntos de
+                                    referencia.</p>
+                                <div class="d-flex gap-2 small"><span class="badge bg-secundario">V2</span><span
+                                        class="badge bg-secundario">V3</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Zonas Arqueológicas (Áreas) -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 version-card">
+                            <div class="card-body text-oscuro">
+                                <h6 class="mb-1">ZA Público A (Áreas)</h6>
+                                <p class="small text-muted mb-2">Polígonos de zonas arqueológicas para evaluación
+                                    espacial precisa.</p>
+                                <div class="d-flex gap-2 small"><span class="badge bg-secundario">V2</span><span
+                                        class="badge bg-secundario">V3</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ANP Estatales -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 version-card">
+                            <div class="card-body text-oscuro">
+                                <h6 class="mb-1">ANP Estatales</h6>
+                                <p class="small text-muted mb-2">Áreas Naturales Protegidas Estatales (polígonos) para
+                                    restricciones ambientales.</p>
+                                <div class="d-flex gap-2 small"><span class="badge bg-secundario">V2</span><span
+                                        class="badge bg-secundario">V3</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ramsar -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 version-card">
+                            <div class="card-body text-oscuro">
+                                <h6 class="mb-1">Ramsar</h6>
+                                <p class="small text-muted mb-2">Sitios Ramsar (humedales de importancia internacional)
+                                    como polígonos.</p>
+                                <div class="d-flex gap-2 small"><span class="badge bg-secundario">V2</span><span
+                                        class="badge bg-secundario">V3</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sitios Arqueológicos -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 version-card">
+                            <div class="card-body text-oscuro">
+                                <h6 class="mb-1">Sitios Arqueológicos</h6>
+                                <p class="small text-muted mb-2">Inventario de otros sitios arqueológicos relevantes
+                                    para el contexto del área.</p>
+                                <div class="d-flex gap-2 small"><span class="badge bg-secundario">V2</span><span
+                                        class="badge bg-secundario">V3</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Zonas Históricas -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 version-card">
+                            <div class="card-body text-oscuro">
+                                <h6 class="mb-1">Zonas Históricas</h6>
+                                <p class="small text-muted mb-2">Zonas de monumentos históricos (polígonos) con
+                                    restricciones patrimoniales.</p>
+                                <div class="d-flex gap-2 small"><span class="badge bg-secundario">V2</span><span
+                                        class="badge bg-secundario">V3</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loc Indígenas Datos -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 version-card">
+                            <div class="card-body text-oscuro">
+                                <h6 class="mb-1">Loc Indígenas Datos</h6>
+                                <p class="small text-muted mb-2">Enriquecimiento con variables sociodemográficas de
+                                    localidades indígenas.</p>
+                                <div class="d-flex gap-2 small"><span class="badge bg-secundario">V2</span><span
+                                        class="badge bg-secundario">V3</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ruta Wixarika -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 version-card">
+                            <div class="card-body text-oscuro">
+                                <h6 class="mb-1">Ruta Wixarika</h6>
+                                <p class="small text-muted mb-2">Multipolígonos de la ruta cultural Wixárika para
+                                    referencia territorial.</p>
+                                <div class="d-flex gap-2 small"><span class="badge bg-secundario">V2</span><span
+                                        class="badge bg-secundario">V3</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer institucional -->
+    <footer class="gov-footer mt-5 pt-4 text-white">
+        <div class="container-fluid px-4">
+            <div class="row gy-4">
+                <div class="col-12 col-md-3 d-flex align-items-start">
+                    <img src="img/logo_gob.png" alt="Gobierno de México" style="height:54px" class="me-3 mt-1">
+                </div>
+                <div class="col-12 col-md-3">
+                    <h6 class="text-uppercase fw-semibold">Enlaces</h6>
+                    <ul class="list-unstyled mt-3 mb-0">
+                        <li><a href="#" class="link-light">Datos</a></li>
+                        <li><a href="#" class="link-light">Transparencia</a></li>
+                        <li><a href="#" class="link-light">PNT</a></li>
+                        <li><a href="#" class="link-light">INAI</a></li>
+                        <li><a href="#" class="link-light">Alerta</a></li>
+                        <li><a href="#" class="link-light">Denuncia</a></li>
+                    </ul>
+                </div>
+                <div class="col-12 col-md-3">
+                    <h6 class="text-uppercase fw-semibold">¿Qué es gob.mx?</h6>
+                    <p class="small mt-3 mb-2">Es el portal único de trámites, información y participación
+                        ciudadana. Leer más</p>
+                    <ul class="list-unstyled small mb-0">
+                        <li><a href="#" class="link-light">English</a></li>
+                        <li><a href="#" class="link-light">Declaración de Accesibilidad</a></li>
+                        <li><a href="#" class="link-light">Privacidad</a></li>
+                    </ul>
+                </div>
+                <div class="col-12 col-md-3">
+                    <h6 class="text-uppercase fw-semibold">Contacto</h6>
+                    <p class="small mt-3 mb-2">Dudas e información a<br>
+                        <a class="link-light" href="mailto:calidad@energia.gob.mx">calidad@energia.gob.mx</a>
+                    </p>
+                    <div class="mt-3">
+                        <span class="small d-block mb-2">Síguenos en</span>
+                        <div class="d-flex gap-3 fs-4">
+                            <a class="link-light" href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                            <a class="link-light" href="#" aria-label="X"><i class="bi bi-twitter-x"></i></a>
+                            <a class="link-light" href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                            <a class="link-light" href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-pattern"></div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
